@@ -1,4 +1,4 @@
-// layout de todas as paginas (topo vermelho + conteudo)
+// layout de todas as paginas (topo vermelho + conteudo) 
 // bibliotecas
 import Link from "next/link";
 import { sessaoAtual } from "@/lib/sessao";
