@@ -19,8 +19,11 @@ export default async function PaginaSemana({ params }) {
     notFound();
   }
 
+  const ehAdmin = sessao.p === "admin"; // admin ve tudo, liberado ou nao
+  const liberada = estaLiberada(n);
+
   // semana ainda fechada: mostra so o aviso
-  if (!estaLiberada(n)) {
+  if (!liberada && !ehAdmin) {
     return (
       <>
         <p className="voltar">
@@ -34,10 +37,9 @@ export default async function PaginaSemana({ params }) {
     );
   }
 
-  const temProxima = n < semanas.length && estaLiberada(n + 1);
+  const temProxima = n < semanas.length && (ehAdmin || estaLiberada(n + 1));
 
-  // quantas tentativas essa pessoa ja usou aqui (admin nao responde)
-  const ehAdmin = sessao.p === "admin";
+  // quantas tentativas essa pessoa ja usou aqui (admin nao conta)
   let tentativasUsadas = 0;
   if (!ehAdmin && semana.perguntas.length > 0) {
     tentativasUsadas = await contarTentativas(n, conta.usuario);
@@ -51,6 +53,7 @@ export default async function PaginaSemana({ params }) {
       <p className="etiqueta">
         Semana {n}
         {semana.modulo <= 2 ? " · Módulo " + semana.modulo : ""}
+        {ehAdmin && !liberada && <span className="selo-bloqueada">Ainda bloqueada pra equipe</span>}
       </p>
       <h1>{semana.titulo}</h1>
 
@@ -58,21 +61,15 @@ export default async function PaginaSemana({ params }) {
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{semana.texto}</ReactMarkdown>
       </article>
 
-      {semana.perguntas.length > 0 && ehAdmin && (
-        <div className="caixa lembrete">
-          Você está como admin: as {semana.perguntas.length} perguntas aparecem aqui pros participantes. O admin não
-          responde.
-        </div>
-      )}
-
-      {semana.perguntas.length > 0 && !ehAdmin && (
+      {semana.perguntas.length > 0 && (
         <Questionario
           semana={n}
           tipo={semana.tipo}
           perguntas={perguntasSemGabarito(semana)}
-          nome={conta.nome}
+          nome={ehAdmin ? "Instrutor" : conta.nome}
           tentativasUsadasInicial={tentativasUsadas}
-          limite={REGRAS[semana.tipo].limiteTentativas}
+          limite={ehAdmin ? null : REGRAS[semana.tipo].limiteTentativas}
+          modoTeste={ehAdmin}
         />
       )}
 

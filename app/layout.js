@@ -1,4 +1,4 @@
-// layout de todas as paginas (cabecalho + conteudo)
+// layout de todas as paginas (topo vermelho + conteudo)
 // bibliotecas
 import Link from "next/link";
 import { sessaoAtual } from "@/lib/sessao";
@@ -6,46 +6,74 @@ import { buscarUsuario } from "@/lib/usuarios";
 import "./globals.css";
 
 export const metadata = {
-  title: "Treinamento de Redes — Equipe da Madrugada",
+  title: "Treinamento de Redes — IRED",
   description: "Curso de redes em 9 semanas, baseado no CCNA",
 };
+
+// iniciais pro avatar (ex.: "Allan Felipe da Silva" -> "AS")
+function iniciais(nome) {
+  const partes = nome.trim().split(/\s+/);
+  let texto = partes[0][0];
+  if (partes.length > 1) texto = texto + partes[partes.length - 1][0];
+  return texto.toUpperCase();
+}
 
 export default async function RootLayout({ children }) {
   const sessao = await sessaoAtual();
 
-  // nome pra mostrar no topo
+  // quem esta logado (nome e papel pro chip do topo)
   let nome = null;
+  let papel = "";
   if (sessao && sessao.p === "admin") {
-    nome = "Instrutor (admin)";
+    nome = "Instrutor";
+    papel = "Administrador";
   } else if (sessao) {
     const conta = await buscarUsuario(sessao.u);
-    if (conta) nome = conta.nome.split(" ")[0];
+    if (conta) {
+      nome = conta.nome;
+      papel = "Participante";
+    }
   }
 
   return (
     <html lang="pt-BR">
       <body>
         <header className="topo">
-          <div className="topo-esq">
-            <Link href="/" className="marca">
-              Treinamento de Redes
-            </Link>
-            <span className="subtitulo">Equipe da madrugada</span>
-          </div>
+          <Link href="/" className="marca">
+            <span className="marca-logo">IRED</span>
+            <span className="marca-textos">
+              <strong>Treinamento de Redes</strong>
+              <small>Equipe da madrugada · base CCNA</small>
+            </span>
+          </Link>
+
           {nome && (
-            <div className="topo-dir">
-              <span>{nome}</span>
+            <nav className="topo-acoes">
+              <Link href="/" className="pilula">
+                Curso
+              </Link>
               {sessao.p === "admin" ? (
-                <Link href="/admin">Admin</Link>
+                <Link href="/admin" className="pilula">
+                  Painel admin
+                </Link>
               ) : (
-                <Link href="/trocar-senha">Trocar senha</Link>
+                <Link href="/trocar-senha" className="pilula">
+                  Trocar senha
+                </Link>
               )}
+              <div className="chip-usuario">
+                <span className="avatar">{iniciais(nome)}</span>
+                <span className="chip-textos">
+                  <strong>{nome}</strong>
+                  <small>{papel}</small>
+                </span>
+              </div>
               <form method="post" action="/api/logout">
-                <button type="submit" className="botao-link">
+                <button type="submit" className="pilula">
                   Sair
                 </button>
               </form>
-            </div>
+            </nav>
           )}
         </header>
         <main className="conteudo">{children}</main>

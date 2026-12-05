@@ -12,7 +12,8 @@ const NOMES_MODULOS = {
 };
 
 export default async function Inicio() {
-  await exigirLogin(); // sem login, vai pra /login
+  const { sessao } = await exigirLogin(); // sem login, vai pra /login
+  const ehAdmin = sessao.p === "admin"; // admin ve todas as semanas
 
   // separa as semanas por modulo (1, 2 e 3)
   const porModulo = { 1: [], 2: [], 3: [] };
@@ -23,6 +24,12 @@ export default async function Inicio() {
   return (
     <>
       <h1>Treinamento de Redes</h1>
+      {ehAdmin && (
+        <p className="aviso-admin">
+          Você está como admin: todas as semanas aparecem abertas pra você conferir. Nas perguntas, o envio é só teste
+          e não é salvo.
+        </p>
+      )}
       <p className="lead">
         Um curso curto, sem pressa, pra entender o que acontece por trás do nosso trabalho no provedor: por que a
         internet do cliente cai, por que um site não abre, por que o Wi-Fi fica lento.
@@ -54,14 +61,16 @@ export default async function Inicio() {
           <ul className="lista-semanas">
             {porModulo[modulo].map((semana) => {
               const liberada = estaLiberada(semana.numero);
+              const podeAbrir = liberada || ehAdmin;
               return (
-                <li key={semana.numero} className={liberada ? "semana liberada" : "semana bloqueada"}>
+                <li key={semana.numero} className={podeAbrir ? "semana liberada" : "semana bloqueada"}>
                   <span className="numero">Semana {semana.numero}</span>
-                  {liberada ? (
+                  {podeAbrir ? (
                     <Link href={"/semana/" + semana.numero}>{semana.titulo}</Link>
                   ) : (
                     <span className="titulo-bloqueado">🔒 {semana.titulo}</span>
                   )}
+                  {ehAdmin && !liberada && <span className="selo-bloqueada">bloqueada pra equipe</span>}
                 </li>
               );
             })}

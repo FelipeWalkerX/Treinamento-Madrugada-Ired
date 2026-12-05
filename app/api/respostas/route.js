@@ -22,20 +22,21 @@ export async function POST(request) {
     return erro("Envio inválido.", 400);
   }
 
-  // 2) confere quem esta logado (so participante responde; admin nao)
+  // 2) confere quem esta logado (admin entra em modo teste: nada e salvo)
   const atual = await sessaoConferida();
-  if (!atual || atual.sessao.p !== "participante") {
+  if (!atual) {
     return erro("Sua sessão expirou. Faça login de novo.", 401);
   }
-  if (atual.conta.precisaTrocarSenha) {
+  const ehAdmin = atual.sessao.p === "admin";
+  if (!ehAdmin && atual.conta.precisaTrocarSenha) {
     return erro("Troque sua senha antes de responder.", 403);
   }
-  const pessoa = atual.conta;
+  const pessoa = ehAdmin ? { usuario: atual.sessao.u, nome: "Instrutor" } : atual.conta;
 
   // 3) confere a semana (tem que existir, estar liberada e ter perguntas)
   const numero = Number(corpo.semana);
   const semana = buscarSemana(numero);
-  if (!semana || !estaLiberada(numero) || semana.perguntas.length === 0) {
+  if (!semana || semana.perguntas.length === 0 || (!ehAdmin && !estaLiberada(numero))) {
     return erro("Essa semana não está aberta pra respostas.", 403);
   }
   const regras = REGRAS[semana.tipo];
@@ -53,8 +54,9 @@ export async function POST(request) {
   }
 
   // 5) limite de tentativas (checkpoint 2x, final 1x)
-  const usadas = await contarTentativas(numero, pessoa.usuario);
-  if (regras.limiteTentativas !== null && usadas >= regras.limiteTentativas) {
+  let usadas = 0;
+  if (!ehAdmin) usadas = await contarTentativas(numero, pessoa.usuario); // admin nao tem limite
+  if (!ehAdmin && regras.limiteTentativas !== null && usadas >= regras.limiteTentativas) {
     return erro("Você já usou todas as tentativas desta atividade.", 403);
   }
 
@@ -98,25 +100,27 @@ export async function POST(request) {
     });
   }
 
-  // 8) guarda o envio (vira uma linha do CSV)
+  // 8) guarda o envio (vira uma linha do CSV), menos no teste do admin
   const tentativa = usadas + 1;
-  try {
-    await salvarEnvio({
-      dataHora: new Date().toISOString(),
-      usuario: pessoa.usuario,
-      nome: pessoa.nome,
-      semana: numero,
-      atividade: semana.titulo,
-      tentativa: tentativa,
-      acertos: acertos,
-      total: total,
-      porcentagem: porcentagem,
-      respostas: resumoCsv.join(" | "),
-      resumoIA: resumoIA,
-    });
-  } catch (e) {
-    console.error("Falha ao salvar envio:", e);
-    return erro("Não consegui salvar suas respostas. Tente de novo em instantes.", 500);
+  if (!ehAdmin) {
+    try {
+      await salvarEnvio({
+        dataHora: new Date().toISOString(),
+        usuario: pessoa.usuario,
+        nome: pessoa.nome,
+        semana: numero,
+        atividade: semana.titulo,
+        tentativa: tentativa,
+        acertos: acertos,
+        total: total,
+        porcentagem: porcentagem,
+        respostas: resumoCsv.join(" | "),
+        resumoIA: resumoIA,
+      });
+    } catch (e) {
+      console.error("Falha ao salvar envio:", e);
+      return erro("Não consegui salvar suas respostas. Tente de novo em instantes.", 500);
+    }
   }
 
   // 9) monta a resposta pra tela
@@ -125,7 +129,7 @@ export async function POST(request) {
     aprovado = porcentagem >= NOTA_MINIMA;
   }
   let restantes = null;
-  if (regras.limiteTentativas !== null) {
+  if (!ehAdmin && regras.limiteTentativas !== null) {
     restantes = regras.limiteTentativas - tentativa;
   }
 
@@ -138,9 +142,10 @@ export async function POST(request) {
     tentativasRestantes: restantes,
     resumoIA: resumoIA,
   };
-  // gabarito SO nas semanas de capitulo
-  if (regras.mostraGabarito) {
+  // gabarito so nas semanas de capitulo (o admin sempre ve, pra conferir)
+  if (regras.mostraGabarito || ehAdmin) {
     devolver.correcao = correcao;
   }
+  if (ehAdmin) devolver.modoTeste = true;
   return Response.json(devolver);
 }

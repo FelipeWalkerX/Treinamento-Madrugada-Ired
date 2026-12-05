@@ -13,7 +13,7 @@ function listaVazia(tamanho) {
   return vazio;
 }
 
-export default function Questionario({ semana, tipo, perguntas, nome, tentativasUsadasInicial, limite }) {
+export default function Questionario({ semana, tipo, perguntas, nome, tentativasUsadasInicial, limite, modoTeste }) {
   const [tentativasUsadas, setTentativasUsadas] = useState(tentativasUsadasInicial);
   const [marcadas, setMarcadas] = useState(() => listaVazia(perguntas.length));
   const [carregando, setCarregando] = useState(false);
@@ -89,6 +89,11 @@ export default function Questionario({ semana, tipo, perguntas, nome, tentativas
   return (
     <section id="questionario" className="questionario">
       <h2>{titulo}</h2>
+      {modoTeste && (
+        <p className="aviso-admin">
+          Modo teste do admin: sem limite de tentativas, mostra o gabarito e nada vai pro CSV.
+        </p>
+      )}
       <p className="quem">
         Respondendo como <strong>{nome}</strong>
         {limite !== null && !resultado && (
@@ -104,7 +109,7 @@ export default function Questionario({ semana, tipo, perguntas, nome, tentativas
             {resultado.aprovado === true && " Passou no checkpoint! Bora pro Módulo 2."}
             {resultado.aprovado === false && " Ficou abaixo de " + resultado.notaMinima + "%."}
             <div className="placar-obs">
-              Suas respostas foram registradas.
+              {resultado.modoTeste ? "Teste do admin: nada foi salvo." : "Suas respostas foram registradas."}
               {resultado.tentativasRestantes !== null &&
                 (resultado.tentativasRestantes > 0
                   ? " Você ainda tem " + resultado.tentativasRestantes + " tentativa."
