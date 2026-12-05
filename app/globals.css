@@ -332,6 +332,14 @@ select {
 .nota-boa { color: var(--verde); font-weight: 800; }
 .nota-ruim { color: var(--vermelho); font-weight: 800; }
 
+/* rodape (cantinho de baixo, discreto) */
+.rodape {
+  text-align: right;
+  font-size: 13px;
+  color: var(--suave);
+  padding: 0 20px 18px;
+}
+
 /* celular */
 @media (max-width: 640px) {
   .topo { margin: 8px; border-radius: 16px; }
