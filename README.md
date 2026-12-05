@@ -6,9 +6,9 @@ dados no Vercel Blob.
 | Semana | Conteúdo | Tentativas | Depois de enviar a pessoa vê |
 | --- | --- | --- | --- |
 | 1 a 3 | Módulo 1: Capítulos 1, 2 e 3 (5 perguntas cada) | à vontade | % + o que acertou/errou + a certa + explicação |
-| 4 | Checkpoint do Módulo 1 (10 perguntas, mínimo 70%) | 2 | só a % + resumo da IA do que revisar |
+| 4 | Checkpoint do Módulo 1 (20 perguntas, mínimo 70%) | 2 | só a % + resumo da IA do que revisar |
 | 5 a 8 | Módulo 2: Capítulos 4, 5, 6 e 7 (5 perguntas cada) | à vontade | % + o que acertou/errou + a certa + explicação |
-| 9 | Prova final (as 12 questões da apostila) | 1 | só a % + resumo da IA do que revisar |
+| 9 | Prova final (30 perguntas sobre os 7 capítulos) | 1 | só a % + resumo da IA do que revisar |
 
 Todas as perguntas são obrigatórias (o botão só libera com tudo marcado e o servidor recusa envio incompleto).
 Só entra no CSV, e só conta como tentativa, o que foi enviado completo.
@@ -79,7 +79,10 @@ Sem `GROQ_API_KEY`, ou se o Groq falhar/demorar mais de 15 s, o site mostra uma 
 
 ## Mexer no conteúdo
 
-Tudo está em `conteudo/semanas.js`: o texto de cada capítulo (markdown) e as perguntas.
+- Texto de cada capítulo (markdown): `conteudo/capitulos/cap1.js` a `cap7.js`.
+- Perguntas semanais (5 por capítulo) e regras de tentativa: `conteudo/semanas.js`.
+- Perguntas do checkpoint (20) e da prova final (30): `conteudo/provas.js`.
+
 Nas perguntas do checkpoint e da prova final, preencha o `tema` (é o que vai pra IA).
 Escreva as perguntas em qualquer ordem: o site embaralha as alternativas sozinho (sempre na mesma ordem pra
 todo mundo) pra resposta certa não cair sempre na mesma letra.
@@ -108,7 +111,9 @@ Sem o token do Blob, tudo fica na pasta `dados/` (contas e respostas, um arquivo
 | Arquivo | O que faz |
 | --- | --- |
 | `config/liberacao.json` | Quantas semanas estão abertas |
-| `conteudo/semanas.js` | Texto dos capítulos, perguntas, gabarito e regras de tentativa (só no servidor) |
+| `conteudo/semanas.js` | Lista das 9 semanas, perguntas semanais e regras de tentativa (só no servidor) |
+| `conteudo/capitulos/` | Texto de cada capítulo |
+| `conteudo/provas.js` | Perguntas do checkpoint e da prova final |
 | `app/login/` | Tela de login |
 | `app/trocar-senha/` | Troca de senha (obrigatória no 1º acesso e depois de reset) |
 | `app/admin/` | Painel: cadastro, reset, desativar, tentativas e CSV |
