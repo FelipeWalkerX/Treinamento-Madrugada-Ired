@@ -77,6 +77,7 @@ export default async function RootLayout({ children }) {
           )}
         </header>
         <main className="conteudo">{children}</main>
+        <footer className="rodape">Produzido por Allan Felipe</footer>
       </body>
     </html>
   );
