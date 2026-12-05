@@ -6,8 +6,8 @@ import { buscarUsuario } from "@/lib/usuarios";
 import "./globals.css";
 
 export const metadata = {
-  title: "Treinamento de Redes — IRED",
-  description: "Curso de redes em 9 semanas, baseado no CCNA",
+  title: "Treinamento IRED — Introdução a redes",
+  description: "Curso de introdução a redes em 9 semanas para a equipe da madrugada",
 };
 
 // iniciais pro avatar (ex.: "Allan Felipe da Silva" -> "AS")
@@ -42,8 +42,8 @@ export default async function RootLayout({ children }) {
           <Link href="/" className="marca">
             <span className="marca-logo">IRED</span>
             <span className="marca-textos">
-              <strong>Treinamento de Redes</strong>
-              <small>Equipe da madrugada · base CCNA</small>
+              <strong>Treinamento IRED</strong>
+              <small>Introdução a redes</small>
             </span>
           </Link>
 
